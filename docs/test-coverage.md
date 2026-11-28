@@ -21,7 +21,10 @@ As of this writing the suite is **369 tests**, split across six files:
 - `tests/test_report.py` (9) — does the on-disk orphan list return exactly
   what was written, and do the summary and wildcard report count correctly?
 
-Run them all with `python -m pytest` from the project root. They use a real
+Run them all with `python -m pytest` from the project root, in an environment
+where `python` on `$PATH` can import `snakemake` (with the project venv:
+`PATH=.venv/bin:$PATH python -m pytest`); the extractor uses that `python`, so
+with the wrong one first on `$PATH` most tests fail with exit 4. They use a real
 Snakemake (the extractor runs as a subprocess), synthetic pipelines, and real
 temporary directories — there is almost no mocking, so a passing test means the
 real code path ran on a real filesystem.
@@ -533,6 +536,16 @@ one mechanism.
   chain leaves and re-enters the tree through a directory outside every
   scanned prefix; hard links.
 
+### Messages
+
+- **The line before removal names the action and a readable size**: "About
+  to move N file(s) (2.0 MB) to the trash at 'DIR'." under `--trash`,
+  "About to delete N file(s) (1.5 KB)." under `--delete`
+  (`test_cli_confirmation_names_the_action_and_a_readable_size`).
+- **Progress lines quote their paths**, so scanning `.` reads
+  "from '.'..." rather than running the path into the ellipsis
+  (`test_cli_progress_quotes_paths_so_dot_is_readable`).
+
 ## The headline data-loss invariants
 
 Two tests exist specifically to be the thing you point a sceptic at. They do
@@ -579,12 +592,18 @@ Trust comes from knowing the edges, so here are the gaps that remain:
   `--allow-wildcard-absolute-paths` drops them with a warning and hands that
   judgement to the user.
 
-None of these are believed to cause silent data loss today, but they are the
+- **Files no rule declares** are outside what any test can prove: a file
+  the workflow writes without declaring it is an orphan by definition, even
+  if a later rule reads it (see *Undeclared files* in
+  [safety.md](safety.md#limitations)). A dry-run trial on a real pipeline
+  found tens of thousands of these; `.snakepruneignore` is the defence.
+
+Apart from that last one, none of these are believed to cause silent data loss today, but they are the
 honest next targets if you want the suite to be airtight.
 
 ## How to convince yourself in five minutes
 
-1. `python -m pytest -q` — expect all green.
+1. `PATH=.venv/bin:$PATH python -m pytest -q` — expect all green.
 2. Open `tests/test_cli.py` and read
    `test_cli_scan_delete_removes_exactly_the_reported_orphans`. It is the whole
    safety argument in one readable function.

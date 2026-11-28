@@ -26,6 +26,9 @@ snakeprune scan path/to/pipeline path/to/results --permissive-wildcards
 # Actually delete (refuses symlinks unless --allow-symlinks)
 snakeprune scan path/to/pipeline path/to/results --delete
 
+# Also delete ambiguous orphans (held back by default; see safety.md)
+snakeprune scan path/to/pipeline path/to/results --delete --delete-ambiguous
+
 # Non-interactive delete (for scripts)
 snakeprune scan path/to/pipeline path/to/results --delete --yes
 
@@ -41,7 +44,7 @@ snakeprune scan path/to/pipeline path/to/rundir/results --directory path/to/rund
 
 `path/to/pipeline` is the directory that holds either `Snakefile` or `workflow/Snakefile`; for the recommended `workflow/Snakefile` layout that is the project root. `snakeprune` looks for `<pipeline>/Snakefile` first, then `<pipeline>/workflow/Snakefile`.
 
-Run `snakeprune scan --help` for the full list of options.
+Run `snakeprune scan --help` for the full list of options. Each safety refusal names its own override flag (`--allow-locked`, `--allow-results-aliases`, `--allow-wildcard-absolute-paths`, ...); these are described under [Built-in refusals](safety.md#built-in-refusals).
 
 ## Notes on options
 

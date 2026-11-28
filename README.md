@@ -80,6 +80,7 @@ Read [docs/safety.md](docs/safety.md) before deleting on a pipeline you care abo
 - [Usage](docs/usage.md): every option, `.snakepruneignore`, the deletion flow, exit codes
 - [Safety and limitations](docs/safety.md): what is refused, and what `snakeprune` cannot detect
 - [How it works](docs/how-it-works.md): how the workflow is read and files are matched
+- [Test coverage](docs/test-coverage.md): what the test suite guarantees, and where its edges are
 
 ## Licence
 
